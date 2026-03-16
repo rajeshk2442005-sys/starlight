@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>EEE T-Shirt System</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #111;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 10px;
+        }
+
+        header {
+            background: #0a84ff;
+            padding: 15px;
+            font-size: 20px;
+        }
+
+        .preview {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+            margin: auto;
+        }
+
+        #shirt {
+            width: 100%;
+        }
+
+        .logo {
+            position: absolute;
+            top: 40px;
+            left: 120px;
+            width: 60px;
+            cursor: move;
+        }
+
+        #namePreview {
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #numberPreview {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            font-weight: bold;
+        }
+
+        .option img {
+            width: 90px;
+            margin: 6px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        input,
+        select {
+            padding: 10px;
+            margin: 6px;
+            width: 90%;
+            max-width: 300px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 6px;
+            background: #0a84ff;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            background: white;
+            color: black;
+            margin: auto;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        table th,
+        table td {
+            padding: 6px;
+            border: 1px solid black;
+        }
+
+        canvas {
+            background: white;
+            margin-top: 20px;
+            max-width: 500px;
+        }
+
+        /* MOBILE FIX */
+
+        @media(max-width:600px) {
+
+            header {
+                font-size: 18px;
+            }
+
+            .option img {
+                width: 70px;
+            }
+
+            #numberPreview {
+                font-size: 40px;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>EEE Department T-Shirt System</header>
+
+    <h3>Register Number</h3>
+
+    <input id="regNumber" placeholder="Register Number">
+
+    <button onclick="loginStudent()">Login</button>
+
+    <p id="loginStatus"></p>
+
+    <hr>
+
+    <h3>Admin Login</h3>
+
+    <input type="password" id="adminPass" placeholder="Admin Password">
+
+    <button onclick="loginAdmin()">Dashboard</button>
+
+    <hr>
+
+    <div id="system" style="display:none">
+
+        <div class="preview">
+
+            <img id="shirt" src="tshirt_front.png">
+
+            <img id="logo" src="logo_eee.png" class="logo">
+
+            <div id="namePreview">NAME</div>
+            <div id="numberPreview">00</div>
+
+        </div>
+
+        <br>
+
+        <input id="playerName" placeholder="Student Name">
+
+        <input id="playerNumber" placeholder="Jersey Number">
+
+        <br>
+
+        <button onclick="showFront()">Front</button>
+
+        <button onclick="showBack()">Back</button>
+
+        <h3>Select T-Shirt</h3>
+
+        <div class="option">
+
+            <img src="tshirt_front.png" onclick="changeShirt(this.src,'Design1')">
+
+            <img src="tshirt_back.png" onclick="changeShirt(this.src,'Design2')">
+
+        </div>
+
+        <h3>Select Logo</h3>
+
+        <div class="option">
+
+            <img src="logo_eee.png" onclick="changeLogo(this.src)">
+
+        </div>
+
+        <h3>Gender</h3>
+
+        <select id="gender">
+            <option>Boys</option>
+            <option>Girls</option>
+        </select>
+
+        <h3>Size</h3>
+
+        <select id="size">
+            <option>S</option>
+            <option>M</option>
+            <option>L</option>
+            <option>XL</option>
+            <option>XXL</option>
+        </select>
+
+        <br>
+
+        <button onclick="registerMember()">Register</button>
+
+        <h3>Total Members: <span id="memberCount">0</span></h3>
+
+    </div>
+
+    <div id="adminDashboard" style="display:none">
+
+        <h2>Admin Dashboard</h2>
+
+        <input id="searchReg" placeholder="Search Register">
+
+        <button onclick="searchStudent()">Search</button>
+
+        <h3>Total Members: <span id="adminMembers">0</span></h3>
+
+        <h3>Boys vs Girls</h3>
+
+        <canvas id="genderChart"></canvas>
+
+        <h3>Size Distribution</h3>
+
+        <canvas id="sizeChart"></canvas>
+
+        <h3>Design Popularity</h3>
+
+        <canvas id="designChart"></canvas>
+
+        <h3>Student List</h3>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>Register</th>
+                    <th>Name</th>
+                    <th>Number</th>
+                    <th>Gender</th>
+                    <th>Size</th>
+                    <th>Design</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                </tr>
+
+                <tbody id="studentTable"></tbody>
+
+            </table>
+
+        </div>
+
+        <br>
+
+        <button onclick="downloadCSV()">Export Excel</button>
+
+    </div>
+
+    <script>
+
+        let members = [];
+        let boys = 0;
+        let girls = 0;
+
+        let sizeCount = { S: 0, M: 0, L: 0, XL: 0, XXL: 0 };
+
+        let designVotes = { Design1: 0, Design2: 0 };
+
+        let genderChart, sizeChart, designChart;
+
+        function loginStudent() {
+
+            let reg = regNumber.value;
+
+            let prefix = reg.substring(0, 9);
+
+            if (prefix == "612822105" || prefix == "612823105" || prefix == "612824105") {
+
+                system.style.display = "block";
+
+                loginStatus.innerText = "Login Successful";
+
+                initCharts();
+
+            } else {
+
+                alert("Invalid Register Number");
+
+            }
+
+        }
+
+        function loginAdmin() {
+
+            if (adminPass.value == "admin123") {
+
+                adminDashboard.style.display = "block";
+
+                updateAdminTable();
+
+                updateCharts();
+
+            } else {
+
+                alert("Wrong Password");
+
+            }
+
+        }
+
+        playerName.oninput = () => namePreview.innerText = playerName.value;
+
+        playerNumber.oninput = () => numberPreview.innerText = playerNumber.value;
+
+        function changeShirt(src, design) {
+
+            shirt.src = src;
+
+            designVotes[design]++;
+
+            updateCharts();
+
+        }
+
+        function changeLogo(src) {
+
+            logo.src = src;
+
+        }
+
+        function showFront() { shirt.src = "tshirt_front.png"; }
+
+        function showBack() { shirt.src = "tshirt_back.png"; }
+
+        function registerMember() {
+
+            let reg = regNumber.value;
+
+            let name = playerName.value;
+
+            let number = playerNumber.value;
+
+            let gender = document.getElementById("gender").value;
+
+            let size = document.getElementById("size").value;
+
+            let design = shirt.src;
+
+            members.push({ reg, name, number, gender, size, design });
+
+            if (gender == "Boys") { boys++; } else { girls++; }
+
+            sizeCount[size]++;
+
+            memberCount.innerText = members.length;
+
+            adminMembers.innerText = members.length;
+
+            updateAdminTable();
+
+            updateCharts();
+
+        }
+
+        function updateAdminTable() {
+
+            let table = document.getElementById("studentTable");
+
+            table.innerHTML = "";
+
+            for (let i = 0; i < members.length; i++) {
+
+                let m = members[i];
+
+                let row = "<tr>";
+
+                row += "<td>" + m.reg + "</td>";
+
+                row += "<td>" + m.name + "</td>";
+
+                row += "<td>" + m.number + "</td>";
+
+                row += "<td>" + m.gender + "</td>";
+
+                row += "<td>" + m.size + "</td>";
+
+                row += "<td><img src='" + m.design + "' width='40'></td>";
+
+                row += "<td><button onclick='editMember(" + i + ")'>Edit</button></td>";
+
+                row += "<td><button onclick='deleteMember(" + i + ")'>Delete</button></td>";
+
+                row += "</tr>";
+
+                table.innerHTML += row;
+
+            }
+
+        }
+
+        function editMember(i) {
+
+            let size = prompt("New Size");
+
+            if (size) {
+
+                members[i].size = size;
+
+                updateAdminTable();
+
+            }
+
+        }
+
+        function deleteMember(i) {
+
+            members.splice(i, 1);
+
+            updateAdminTable();
+
+            memberCount.innerText = members.length;
+
+        }
+
+        function searchStudent() {
+
+            let search = searchReg.value;
+
+            let rows = document.querySelectorAll("#studentTable tr");
+
+            rows.forEach(r => {
+
+                let reg = r.cells[0].innerText;
+
+                r.style.display = reg.includes(search) ? "" : "none";
+
+            });
+
+        }
+
+        function initCharts() {
+
+            genderChart = new Chart(document.getElementById("genderChart"), {
+
+                type: "pie",
+
+                data: { labels: ["Boys", "Girls"], datasets: [{ data: [boys, girls] }] }
+
+            });
+
+            sizeChart = new Chart(document.getElementById("sizeChart"), {
+
+                type: "bar",
+
+                data: { labels: ["S", "M", "L", "XL", "XXL"], datasets: [{ data: [0, 0, 0, 0, 0] }] }
+
+            });
+
+            designChart = new Chart(document.getElementById("designChart"), {
+
+                type: "bar",
+
+                data: { labels: ["Design1", "Design2"], datasets: [{ data: [0, 0] }] }
+
+            });
+
+        }
+
+        function updateCharts() {
+
+            if (!genderChart) return;
+
+            genderChart.data.datasets[0].data = [boys, girls];
+
+            genderChart.update();
+
+            sizeChart.data.datasets[0].data = [sizeCount.S, sizeCount.M, sizeCount.L, sizeCount.XL, sizeCount.XXL];
+
+            sizeChart.update();
+
+            designChart.data.datasets[0].data = [designVotes.Design1, designVotes.Design2];
+
+            designChart.update();
+
+        }
+
+        function downloadCSV() {
+
+            let csv = "Register,Name,Number,Gender,Size\n";
+
+            members.forEach(m => {
+
+                csv += m.reg + "," + m.name + "," + m.number + "," + m.gender + "," + m.size + "\n";
+
+            });
+
+            let blob = new Blob([csv]);
+
+            let a = document.createElement("a");
+
+            a.href = URL.createObjectURL(blob);
+
+            a.download = "students.csv";
+
+            a.click();
+
+        }
+
+    </script>
+
+</body>
+
+</html>
